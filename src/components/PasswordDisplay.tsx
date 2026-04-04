@@ -1,15 +1,83 @@
 'use client';
 
 import { usePasswordStore } from '@/lib/store';
-import { getStrength, getStrengthColor, getStrengthPercent, estimateCrackTime } from '@/lib/generator';
-import { Copy, RefreshCw } from 'lucide-react';
+import { getStrength, getStrengthPercent, estimateCrackTime, Strength } from '@/lib/generator';
+import { Copy, RefreshCw, Shield, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-react';
 import { motion } from 'framer-motion';
+
+function StrengthIcon({ strength }: { strength: Strength }) {
+  const props = { size: 18, className: "shrink-0" };
+  switch (strength) {
+    case 'weak': return <ShieldX {...props} className="shrink-0 text-red-400" />;
+    case 'fair': return <ShieldAlert {...props} className="shrink-0 text-orange-400" />;
+    case 'strong': return <Shield {...props} className="shrink-0 text-yellow-400" />;
+    case 'very strong': return <ShieldCheck {...props} className="shrink-0 text-green-400" />;
+  }
+}
+
+function StrengthMeter({ strength, entropy }: { strength: Strength; entropy: number }) {
+  const segments = 4;
+  const filled = strength === 'weak' ? 1 : strength === 'fair' ? 2 : strength === 'strong' ? 3 : 4;
+
+  const segmentColors = [
+    'bg-red-500',
+    'bg-orange-500',
+    'bg-yellow-500',
+    'bg-green-500',
+  ];
+
+  const strengthLabels: Record<Strength, { label: string; color: string }> = {
+    weak: { label: 'Weak', color: 'text-red-400' },
+    fair: { label: 'Fair', color: 'text-orange-400' },
+    strong: { label: 'Strong', color: 'text-yellow-400' },
+    'very strong': { label: 'Very Strong', color: 'text-green-400' },
+  };
+
+  const { label, color } = strengthLabels[strength];
+
+  return (
+    <div className="space-y-2">
+      {/* Segmented bar */}
+      <div className="flex gap-1.5">
+        {Array.from({ length: segments }).map((_, i) => (
+          <motion.div
+            key={i}
+            className={`h-2 flex-1 rounded-full ${
+              i < filled ? segmentColors[i] : 'bg-gray-700'
+            }`}
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={{
+              scaleX: 1,
+              opacity: i < filled ? 1 : 0.3,
+            }}
+            transition={{ duration: 0.3, delay: i * 0.08 }}
+            style={{ transformOrigin: 'left' }}
+          />
+        ))}
+      </div>
+
+      {/* Label + stats row */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <StrengthIcon strength={strength} />
+          <motion.span
+            key={strength}
+            initial={{ opacity: 0, y: -5 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`text-sm font-semibold ${color}`}
+          >
+            {label}
+          </motion.span>
+        </div>
+        <span className="text-xs text-gray-500 font-mono">{entropy} bits entropy</span>
+      </div>
+    </div>
+  );
+}
 
 export default function PasswordDisplay() {
   const { password, entropy, generate, copyToClipboard } = usePasswordStore();
   const strength = getStrength(entropy);
-  const strengthColor = getStrengthColor(strength);
-  const strengthPercent = getStrengthPercent(strength);
   const crackTime = estimateCrackTime(entropy);
 
   return (
@@ -40,33 +108,28 @@ export default function PasswordDisplay() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="space-y-2"
+          className="space-y-3"
         >
-          {/* Strength bar */}
-          <div className="flex items-center gap-3">
-            <div className="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
-              <motion.div
-                className={`h-full rounded-full ${strengthColor}`}
-                initial={{ width: 0 }}
-                animate={{ width: `${strengthPercent}%` }}
-                transition={{ duration: 0.5 }}
-              />
-            </div>
-            <span className={`text-sm font-medium capitalize ${
+          <StrengthMeter strength={strength} entropy={entropy} />
+
+          {/* Crack time badge */}
+          <motion.div
+            key={crackTime}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-800/60 border border-gray-700"
+          >
+            <span className="text-xs text-gray-400">Time to crack:</span>
+            <span className={`text-sm font-bold ${
               strength === 'weak' ? 'text-red-400' :
               strength === 'fair' ? 'text-orange-400' :
               strength === 'strong' ? 'text-yellow-400' :
               'text-green-400'
             }`}>
-              {strength}
+              {crackTime}
             </span>
-          </div>
-
-          {/* Stats */}
-          <div className="flex gap-4 text-sm text-gray-400">
-            <span>Entropy: <strong className="text-gray-200">{entropy} bits</strong></span>
-            <span>Crack time: <strong className="text-gray-200">{crackTime}</strong></span>
-          </div>
+            <span className="text-[10px] text-gray-600 ml-auto">@ 10B guesses/sec</span>
+          </motion.div>
         </motion.div>
       )}
     </div>
