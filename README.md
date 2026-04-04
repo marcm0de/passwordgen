@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PasswordGen 🔑
+
+A secure password generator with strength analysis, bulk generation, and history tracking. Built with the Web Crypto API for cryptographically strong randomness — all client-side.
+
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss)
+
+## Features
+
+- **Cryptographically Secure** — Uses Web Crypto API (`crypto.getRandomValues`) for true randomness
+- **Customizable Options** — Length, uppercase, lowercase, numbers, symbols, exclude ambiguous characters
+- **Strength Meter** — Visual password strength indicator with entropy calculation
+- **Bulk Generation** — Generate multiple passwords at once
+- **Password History** — Track previously generated passwords (stored locally)
+- **One-Click Copy** — Copy any password to clipboard instantly
+- **Dark/Light Mode** — Toggle between themes
+- **100% Client-Side** — No data ever leaves your browser
+
+## Screenshot
+
+<!-- Add a screenshot here -->
+![PasswordGen Screenshot](screenshot.png)
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+git clone https://github.com/marcm0de/passwordgen.git
+cd passwordgen
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- [Next.js 16](https://nextjs.org/) (App Router)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS v4](https://tailwindcss.com/)
+- [Zustand](https://zustand-demo.pmnd.rs/) (State Management + Persistence)
+- [Framer Motion](https://www.framer.com/motion/) (Animations)
+- [Lucide React](https://lucide.dev/) (Icons)
+- Web Crypto API (browser-native)
 
-## Learn More
+## Security
 
-To learn more about Next.js, take a look at the following resources:
+All password generation happens in your browser using the Web Crypto API. No passwords are transmitted, stored remotely, or logged. History is saved in localStorage only.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[MIT](LICENSE)
