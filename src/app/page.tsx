@@ -8,11 +8,12 @@ import PasswordHistory from '@/components/PasswordHistory';
 import BulkGenerate from '@/components/BulkGenerate';
 import Toast from '@/components/Toast';
 import DarkModeToggle from '@/components/DarkModeToggle';
+import StrengthChecker from '@/components/StrengthChecker';
 import { Shield } from 'lucide-react';
 
 export default function Home() {
   const { darkMode, generate } = usePasswordStore();
-  const [activeTab, setActiveTab] = useState<'single' | 'bulk' | 'history'>('single');
+  const [activeTab, setActiveTab] = useState<'single' | 'bulk' | 'history' | 'checker'>('single');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -47,7 +48,7 @@ export default function Home() {
 
           {/* Tabs */}
           <div className="flex gap-1 mb-6 bg-gray-800/50 p-1 rounded-lg">
-            {(['single', 'bulk', 'history'] as const).map((tab) => (
+            {(['single', 'bulk', 'history', 'checker'] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -57,7 +58,7 @@ export default function Home() {
                     : 'text-gray-400 hover:text-white'
                 }`}
               >
-                {tab === 'single' ? 'Options' : tab}
+                {tab === 'single' ? 'Options' : tab === 'checker' ? 'Checker' : tab}
               </button>
             ))}
           </div>
@@ -67,6 +68,7 @@ export default function Home() {
             {activeTab === 'single' && <PasswordOptions />}
             {activeTab === 'bulk' && <BulkGenerate />}
             {activeTab === 'history' && <PasswordHistory />}
+            {activeTab === 'checker' && <StrengthChecker />}
           </div>
 
           {/* Footer */}
